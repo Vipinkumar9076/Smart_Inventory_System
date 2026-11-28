@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+
+{% block title %}New Sale{% endblock %}
+
+{% block page_title %}Sales & Billing{% endblock %}
+
+{% block extra_css %}
+
+.billing-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+.billing-card h2 {
+    color: #172554;
+    margin-top: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.form-group input,
+.form-group select,
+table input,
+table select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th, td {
+    padding: 15px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f1f5f9;
+    color: #172554;
+}
+
+.product-select {
+    min-width: 180px;
+}
+
+.quantity-input {
+    min-width: 75px;
+}
+
+.remove-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.add-btn {
+    background: #2563eb;
+}
+
+.generate-btn {
+    background: #16a34a;
+}
+
+.generate-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.total-box {
+    background: #172554;
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: right;
+    margin-bottom: 20px;
+}
+
+.total-box h1 {
+    font-size: 36px;
+    margin: 10px 0;
+}
+
+.error-message {
+    color: #dc2626;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+{% endblock %}
+
+
+{% block content %}
+
+<form method="POST"
+      action="{{ url_for('add_sale') }}"
+      id="saleForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="billing-card">
+
+        <h2>Customer & Store Details</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>Select Store *</label>
+
+                <select name="store_id"
+                        id="storeSelect"
+                        onchange="changeStore()"
+                        required>
+
+                    <option value="">
+                        Select Store
+                    </option>
+
+                    {% for store in stores %}
+
+                    <option value="{{ store.store_id }}">
+
+                        {{ store.store_name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Customer Name</label>
+
+                <input type="text"
+                       name="customer_name"
+                       maxlength="100"
+                       placeholder="Enter customer name">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Payment Method *</label>
+
+                <select name="payment_method" required>
+
+                    <option value="Cash">Cash</option>
+
+                    <option value="UPI">UPI</option>
+
+                    <option value="Card">Card</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="billing-card">
+
+        <h2>Billing Products</h2>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Product</th>
+                    <th>Available Stock</th>
+                    <th>Unit Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="billingRows"></tbody>
+
+        </table></div>
+
+        <button type="button"
+                class="btn add-btn"
+                onclick="addRow()">
+
+            + Add Product
+
+        </button>
+
+        <div id="errorMessage"
+             class="error-message"></div>
+
+    </div>
+
+
+    <div class="total-box">
+
+        <p>Grand Total</p>
+
+        <h1 id="grandTotal">₹0.00</h1>
+
+    </div>
+
+
+    <button type="submit"
+            id="generateButton"
+            class="btn generate-btn"
+            disabled>
+
+        Generate Invoice
+
+    </button>
+
+    <a href="{{ url_for('dashboard') }}"
+       class="btn"
+       style="background: #64748b;">
+
+        Cancel
+
+    </a>
+
+</form>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+const inventory = {{ items | tojson }};
+
+function getStoreProducts() {
+
+    const storeId = document
+        .getElementById("storeSelect").value;
+
+    return inventory.filter(item =>
+        String(item.store_id) === storeId
+    );
+
+}
+
+
+function changeStore() {
+
+    document.getElementById(
+        "billingRows"
+    ).innerHTML = "";
+
+    addRow();
+
+}
+
+
+function addRow() {
+
+    const tbody = document
+        .getElementById("billingRows");
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+
+        <td>
+
+            <select name="product_id"
+                    class="product-select"
+                    onchange="calculateBill()"
+                    required>
+
+                <option value="">
+                    Select Product
+                </option>
+
+            </select>
+
+        </td>
+
+        <td class="available-stock">0</td>
+
+        <td class="unit-price">₹0.00</td>
+
+        <td>
+
+            <input type="number"
+                   name="quantity"
+                   class="quantity-input"
+                   min="1"
+                   step="1"
+                   value="1"
+                   oninput="calculateBill()"
+                   required>
+
+        </td>
+
+        <td class="subtotal">₹0.00</td>
+
+        <td>
+
+            <button type="button"
+                    class="remove-btn"
+                    onclick="removeRow(this)">
+
+                Remove
+
+            </button>
+
+        </td>
+
+    `;
+
+    const select = row.querySelector(
+        ".product-select"
+    );
+
+    getStoreProducts().forEach(item => {
+
+        const option = document.createElement(
+            "option"
+        );
+
+        option.value = item.product_id;
+
+        option.textContent =
+            item.product_name + " (" + item.sku + ")";
+
+        select.appendChild(option);
+
+    });
+
+    tbody.appendChild(row);
+
+    calculateBill();
+
+}
+
+
+function removeRow(button) {
+
+    button.closest("tr").remove();
+
+    calculateBill();
+
+}
+
+
+function calculateBill() {
+
+    const rows = document.querySelectorAll(
+        "#billingRows tr"
+    );
+
+    const products = getStoreProducts();
+
+    const requested = {};
+
+    let total = 0;
+
+    let valid = rows.length > 0;
+
+    let error = "";
+
+    rows.forEach(row => {
+
+        const productId = row.querySelector(
+            ".product-select"
+        ).value;
+
+        const quantityInput = row.querySelector(
+            ".quantity-input"
+        );
+
+        const quantity = Number(
+            quantityInput.value
+        );
+
+        const product = products.find(item =>
+            String(item.product_id) === productId
+        );
+
+        if (!product) {
+
+            valid = false;
+
+            row.querySelector(
+                ".available-stock"
+            ).textContent = "0";
+
+            row.querySelector(
+                ".unit-price"
+            ).textContent = "₹0.00";
+
+            row.querySelector(
+                ".subtotal"
+            ).textContent = "₹0.00";
+
+            quantityInput.removeAttribute("max");
+
+            return;
+
+        }
+
+        row.querySelector(
+            ".available-stock"
+        ).textContent = product.quantity;
+
+        row.querySelector(
+            ".unit-price"
+        ).textContent =
+            "₹" + Number(product.price).toFixed(2);
+
+        quantityInput.max = product.quantity;
+
+        if (!Number.isInteger(quantity)
+            || quantity <= 0) {
+
+            valid = false;
+
+            error = "Enter a valid quantity.";
+
+            row.querySelector(
+                ".subtotal"
+            ).textContent = "₹0.00";
+
+            return;
+
+        }
+
+        requested[productId] =
+            (requested[productId] || 0) + quantity;
+
+        if (requested[productId] > product.quantity) {
+
+            valid = false;
+
+            error = "Insufficient stock for "
+                    + product.product_name;
+
+        }
+
+        const subtotal =
+            Number(product.price) * quantity;
+
+        row.querySelector(
+            ".subtotal"
+        ).textContent =
+            "₹" + subtotal.toFixed(2);
+
+        total += subtotal;
+
+    });
+
+    document.getElementById(
+        "grandTotal"
+    ).textContent =
+        "₹" + total.toFixed(2);
+
+    document.getElementById(
+        "errorMessage"
+    ).textContent = error;
+
+    document.getElementById(
+        "generateButton"
+    ).disabled = !valid;
+
+}
+
+
+document.getElementById("saleForm")
+    .addEventListener("submit", function(event) {
+
+        calculateBill();
+
+        if (document.getElementById(
+            "generateButton"
+        ).disabled) {
+
+            event.preventDefault();
+
+        }
+
+    });
+
+
+addRow();
+
+</script>
+
+{% endblock %}

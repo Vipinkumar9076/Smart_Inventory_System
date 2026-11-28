@@ -1,0 +1,47 @@
+/* Shared responsive layout; desktop design remains unchanged. */
+.mobile-menu,.sidebar-overlay {display:none;}
+.table-scroll {max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+.page-content,.main-content {min-width:0;}
+.page-content img {max-width:100%;height:auto;}
+.page-content canvas {max-width:100%;}
+@media screen and (max-width:900px) {
+ .sidebar {transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility .22s;z-index:1002;width:min(260px,85vw);height:100vh;height:100dvh;}
+ .menu-open .sidebar {transform:translateX(0);visibility:visible;}
+ .sidebar-overlay:not([hidden]) {display:block;position:fixed;inset:0;background:#0008;border:0;z-index:1001;}
+ .menu-open {overflow:hidden;}
+ .main-content {margin-left:0;}
+ .mobile-menu {display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:0;border-radius:8px;background:#172554;color:white;font-size:24px;cursor:pointer;}
+ .topbar {gap:12px;padding:12px 16px;flex-wrap:wrap;justify-content:flex-start;}
+ .topbar h2 {font-size:20px;flex:1;min-width:0;overflow-wrap:anywhere;}
+ .admin-name {font-size:13px;overflow-wrap:anywhere;}
+ .page-content {padding:18px;}
+ .table-scroll table {min-width:560px;}
+ .table-scroll .invoice-table {min-width:500px;}
+ .page-content input:not([type=hidden]),.page-content select,.page-content textarea {max-width:100%;font-size:16px;}
+ .page-content .btn {max-width:100%;white-space:normal;}
+ .form-actions,.form-buttons,.action-buttons,.product-toolbar,.invoice-header,.toolbar,.inventory-header {flex-wrap:wrap;}
+ .report-filters > *, .forecast-form > * {min-width:0;max-width:100%;}
+}
+@media screen and (max-width:520px) {
+ .page-content {padding:12px;}
+ .topbar {padding:10px 12px;}
+ .admin-name {flex-basis:100%;padding-left:56px;}
+ .stats-grid,.form-grid,.forecast-grid,.report-grid,.invoice-details,.product-info {grid-template-columns:minmax(0,1fr);}
+ .form-card,.store-form,.billing-card,.inventory-card,.product-card,.sales-card,.history-card,.forecast-panel,.report-panel,.invoice-container,.stock-card,.store-card {padding:14px;min-width:0;}
+ .form-group,.search-box,.filter-box,.total-card {min-width:0;max-width:100%;}
+ .total-card {width:100%;}
+ .report-filters > *, .forecast-form > * {width:100%;}
+ .report-filters input,.report-filters select {width:100%;}
+ .invoice-header {gap:12px;}
+ .stat-card h1,.forecast-card h1,.total-card h1 {overflow-wrap:anywhere;}
+}
+@media print {.mobile-menu,.sidebar-overlay {display:none!important;} .table-scroll {overflow:visible;} .table-scroll table {min-width:0;}}
+
+/* Keep navigation visible even if other page styles override button defaults. */
+@media screen and (max-width:900px) {
+ .topbar > .mobile-menu {display:inline-flex !important; visibility:visible; opacity:1;}
+}
+@media screen and (min-width:901px) {
+ body > .sidebar {display:block;visibility:visible;transform:none;}
+ body > .main-content {margin-left:240px;}
+}

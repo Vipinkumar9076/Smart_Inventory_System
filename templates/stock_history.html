@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Stock History{% endblock %}
+
+{% block page_title %}Stock Movement History{% endblock %}
+
+{% block extra_css %}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    border-left: 5px solid #2563eb;
+}
+
+.stat-card h3 {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+}
+
+.stat-card h1 {
+    margin: 15px 0 0;
+    color: #172554;
+}
+
+.green-card {
+    border-left-color: #16a34a;
+}
+
+.red-card {
+    border-left-color: #dc2626;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.filter-box {
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+}
+
+.history-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 16px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+th {
+    background: #f8fafc;
+    color: #172554;
+    white-space: nowrap;
+}
+
+tbody tr:hover {
+    background: #eff6ff;
+}
+
+.movement {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.stock-in {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.stock-out {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+{% endblock %}
+
+
+{% block content %}
+
+{% set ns = namespace(stock_in=0, stock_out=0) %}
+
+{% for item in history %}
+
+    {% if item.movement_type == 'IN' %}
+
+        {% set ns.stock_in = ns.stock_in + item.quantity %}
+
+    {% else %}
+
+        {% set ns.stock_out = ns.stock_out + item.quantity %}
+
+    {% endif %}
+
+{% endfor %}
+
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <h3>Total Transactions</h3>
+        <h1>{{ history|length }}</h1>
+    </div>
+
+    <div class="stat-card green-card">
+        <h3>Total Stock In Units</h3>
+        <h1>{{ ns.stock_in }}</h1>
+    </div>
+
+    <div class="stat-card red-card">
+        <h3>Total Stock Out Units</h3>
+        <h1>{{ ns.stock_out }}</h1>
+    </div>
+
+</div>
+
+
+<div class="toolbar">
+
+    <input type="text"
+           id="searchInput"
+           class="search-box"
+           placeholder="Search Product, SKU, Store or Admin..."
+           oninput="filterHistory()">
+
+    <select id="movementFilter"
+            class="filter-box"
+            onchange="filterHistory()">
+
+        <option value="">All Movements</option>
+        <option value="IN">Stock In</option>
+        <option value="OUT">Stock Out</option>
+
+    </select>
+
+    <a href="{{ url_for('inventory') }}"
+       class="btn">
+
+        Back to Inventory
+
+    </a>
+
+</div>
+
+
+<div class="history-card">
+
+    <h2>Stock Transaction Records</h2>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table id="historyTable">
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Store</th>
+                <th>Movement</th>
+                <th>Quantity</th>
+                <th>Previous Stock</th>
+                <th>New Stock</th>
+                <th>Reason</th>
+                <th>Updated By</th>
+                <th>Date & Time</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for item in history %}
+
+            <tr data-movement="{{ item.movement_type }}">
+
+                <td>{{ item.movement_id }}</td>
+
+                <td>{{ item.product_name }}</td>
+
+                <td>{{ item.sku }}</td>
+
+                <td>{{ item.store_name }}</td>
+
+                <td>
+
+                    {% if item.movement_type == 'IN' %}
+
+                    <span class="movement stock-in">
+                        Stock In
+                    </span>
+
+                    {% else %}
+
+                    <span class="movement stock-out">
+                        Stock Out
+                    </span>
+
+                    {% endif %}
+
+                </td>
+
+                <td>{{ item.quantity }}</td>
+
+                <td>{{ item.previous_stock }}</td>
+
+                <td>{{ item.new_stock }}</td>
+
+                <td>{{ item.reason or '-' }}</td>
+
+                <td>{{ item.full_name }}</td>
+
+                <td>
+                    {{ item.created_at.strftime('%d-%m-%Y %I:%M %p') }}
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+
+                <td colspan="11">
+                    No stock transactions found.
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table></div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+function filterHistory() {
+
+    const search = document
+        .getElementById("searchInput")
+        .value.toLowerCase();
+
+    const movement = document
+        .getElementById("movementFilter")
+        .value;
+
+    const rows = document.querySelectorAll(
+        "#historyTable tbody tr[data-movement]"
+    );
+
+    rows.forEach(function(row) {
+
+        const text = row.textContent.toLowerCase();
+
+        const rowMovement = row.dataset.movement;
+
+        const matchesSearch = text.includes(search);
+
+        const matchesMovement =
+            movement === "" || movement === rowMovement;
+
+        row.style.display =
+            matchesSearch && matchesMovement
+            ? ""
+            : "none";
+
+    });
+
+}
+
+</script>
+
+{% endblock %}

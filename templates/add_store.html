@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Store{% endblock %}
+{% block page_title %}Add Store{% endblock %}
+
+{% block extra_css %}
+
+.store-form {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 850px;
+}
+
+.store-form label {
+    display: block;
+    font-weight: bold;
+    margin-top: 15px;
+    margin-bottom: 8px;
+}
+
+.store-form input:not([type="hidden"]) {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.form-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.save-btn, .cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 22px;
+    border-radius: 7px;
+    border: none;
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.save-btn {
+    background: #2563eb;
+}
+
+.save-btn:hover {
+    background: #1d4ed8;
+}
+
+.cancel-btn {
+    background: #64748b;
+}
+
+.cancel-btn:hover {
+    background: #475569;
+}
+
+{% endblock %}
+
+{% block content %}
+
+<div class="store-form">
+
+    <form method="POST"
+          action="{{ url_for('add_store') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Store Name</label>
+
+        <input type="text"
+               name="store_name"
+               maxlength="100"
+               required>
+
+        <label>Location</label>
+
+        <input type="text"
+               name="location"
+               maxlength="150"
+               required>
+
+        <label>Phone Number (optional)</label>
+
+        <input type="tel"
+               name="phone"
+               pattern="[0-9]{10}"
+               maxlength="10">
+
+        <div class="form-buttons">
+
+            <button type="submit"
+                    class="save-btn">
+                Save Store
+            </button>
+
+            <a href="{{ url_for('stores') }}"
+               class="cancel-btn">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

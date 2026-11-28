@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login - Smart Inventory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .forgot-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #2563eb;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .recovery-message {
+            color: #64748b;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>Smart Inventory</h1>
+        <h3>Admin Login</h3>
+
+        {% if reset_success %}
+            <p class="success-message">
+                Password reset successfully!
+                Please login with your new password.
+            </p>
+        {% endif %}
+
+        <form action="{{ url_for('login') }}"
+              method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Email</label>
+
+            <input type="email"
+                   name="email"
+                   placeholder="Enter Email"
+                   autocomplete="username"
+                   required>
+
+            <label>Password</label>
+
+            <input type="password"
+                   name="password"
+                   placeholder="Enter Password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        {% if show_forgot %}
+
+            <a class="forgot-link"
+               href="{{ url_for('forgot_password') }}">
+                Forgot Password?
+            </a>
+
+            <p class="recovery-message">
+                Recover your account using
+                your security question.
+            </p>
+
+        {% endif %}
+
+        <p>
+            Smart Inventory & Sales Forecasting System
+        </p>
+
+    </div>
+
+</body>
+</html>

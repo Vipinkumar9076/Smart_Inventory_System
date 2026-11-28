@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Store Management{% endblock %}
+
+{% block page_title %}Store Management{% endblock %}
+
+{% block extra_css %}
+
+.store-card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.store-count {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    outline: none;
+}
+
+.search-box:focus {
+    border-color: #2563eb;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 20px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f8fafc;
+    color: #172554;
+}
+
+tbody tr:hover {
+    background: #eff6ff;
+}
+
+{% endblock %}
+
+
+{% block content %}
+<a class="btn" style="margin-bottom:16px" href="{{ url_for('add_store') }}">+ Add Store</a>
+
+<input type="text"
+       id="searchInput"
+       class="search-box"
+       placeholder="🔍 Search Stores..."
+       oninput="searchStores()">
+
+<div class="store-card">
+
+    <h2>All Stores</h2>
+
+    <div class="store-count">
+        Total Stores: {{ stores|length }}
+    </div>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table id="storeTable">
+
+        <thead>
+            <tr>
+                <th>Store ID</th>
+                <th>Store Name</th>
+                <th>Location</th>
+                <th>Phone Number</th>
+                <th>Created Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for store in stores %}
+
+            <tr>
+
+                <td>{{ store.store_id }}</td>
+
+                <td>{{ store.store_name }}</td>
+
+                <td>{{ store.location or '-' }}</td>
+
+                <td>{{ store.phone or '-' }}</td>
+
+                <td>
+                    {{ store.created_at.strftime('%d-%m-%Y')
+                       if store.created_at else '-' }}
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="5">No stores found.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table></div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+function searchStores() {
+
+    const input = document
+        .getElementById("searchInput")
+        .value.toLowerCase();
+
+    const rows = document.querySelectorAll(
+        "#storeTable tbody tr"
+    );
+
+    rows.forEach(function(row) {
+
+        const text = row.textContent.toLowerCase();
+
+        row.style.display = text.includes(input)
+            ? ""
+            : "none";
+
+    });
+}
+
+</script>
+
+{% endblock %}

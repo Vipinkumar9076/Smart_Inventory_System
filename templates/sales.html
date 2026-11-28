@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Management{% endblock %}
+
+{% block page_title %}Sales & Billing Management{% endblock %}
+
+{% block extra_css %}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    border-left: 5px solid #2563eb;
+    box-shadow: 0 3px 10px #00000008;
+}
+
+.stat-card h3 {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+}
+
+.stat-card h1 {
+    color: #172554;
+    margin: 15px 0 0;
+    font-size: 28px;
+}
+
+.green-card {
+    border-left-color: #16a34a;
+}
+
+.orange-card {
+    border-left-color: #f59e0b;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.search-box:focus {
+    border-color: #2563eb;
+}
+
+.filter-box {
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+}
+
+.sales-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.sales-card h2 {
+    color: #172554;
+    margin-top: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 16px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+th {
+    background: #f8fafc;
+    color: #172554;
+    white-space: nowrap;
+}
+
+tbody tr:hover {
+    background: #eff6ff;
+}
+
+.payment {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.cash {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.upi {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.card-payment {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.invoice-btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 9px 13px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.invoice-btn:hover {
+    background: #1d4ed8;
+}
+
+.new-sale-btn {
+    background: #16a34a;
+}
+
+.new-sale-btn:hover {
+    background: #15803d;
+}
+
+.empty-message {
+    text-align: center;
+    color: #64748b;
+    padding: 35px;
+}
+
+{% endblock %}
+
+
+{% block content %}
+
+{% set records = sales if sales is defined else
+    (sales_data if sales_data is defined else
+    (sales_records if sales_records is defined else [])) %}
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+
+        <h3>Total Sales</h3>
+
+        <h1>{{ records|length }}</h1>
+
+    </div>
+
+
+    <div class="stat-card green-card">
+
+        <h3>Total Revenue</h3>
+
+        <h1>
+            ₹{{ "%.2f"|format(
+                records|sum(attribute='total_amount')
+            ) }}
+        </h1>
+
+    </div>
+
+
+    <div class="stat-card orange-card">
+
+        <h3>Total Profit</h3>
+
+        <h1>
+            ₹{{ "%.2f"|format(
+                records|sum(attribute='total_profit')
+            ) }}
+        </h1>
+
+    </div>
+
+</div>
+
+
+<div class="toolbar">
+
+    <input type="text"
+           id="searchInput"
+           class="search-box"
+           placeholder="Search Invoice, Customer or Store..."
+           oninput="filterSales()">
+
+    <select id="paymentFilter"
+            class="filter-box"
+            onchange="filterSales()">
+
+        <option value="">All Payments</option>
+
+        <option value="Cash">Cash</option>
+
+        <option value="UPI">UPI</option>
+
+        <option value="Card">Card</option>
+
+    </select>
+
+    <a href="{{ url_for('add_sale') }}"
+       class="btn new-sale-btn">
+
+        + New Sale
+
+    </a>
+
+</div>
+
+
+<div class="sales-card">
+
+    <h2>Sales Transaction History</h2>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table id="salesTable">
+
+        <thead>
+
+            <tr>
+
+                <th>Invoice Number</th>
+
+                <th>Customer</th>
+
+                <th>Store</th>
+
+                <th>Total Amount</th>
+
+                <th>Profit</th>
+
+                <th>Payment</th>
+
+                <th>Sale Date</th>
+
+                <th>Action</th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            {% for sale in records %}
+
+            <tr data-payment="{{ sale.payment_method }}">
+
+                <td>{{ sale.invoice_number }}</td>
+
+                <td>
+                    {{ sale.customer_name or 'Walk-in Customer' }}
+                </td>
+
+                <td>{{ sale.store_name }}</td>
+
+                <td>
+                    ₹{{ "%.2f"|format(sale.total_amount) }}
+                </td>
+
+                <td style="color: {{ '#16a34a' if sale.total_profit >= 0 else '#dc2626' }};
+                           font-weight: bold;">
+
+                    ₹{{ "%.2f"|format(sale.total_profit) }}
+
+                </td>
+
+                <td>
+
+                    {% if sale.payment_method == 'Cash' %}
+
+                    <span class="payment cash">Cash</span>
+
+                    {% elif sale.payment_method == 'UPI' %}
+
+                    <span class="payment upi">UPI</span>
+
+                    {% else %}
+
+                    <span class="payment card-payment">
+                        Card
+                    </span>
+
+                    {% endif %}
+
+                </td>
+
+                <td>
+
+                    {{ sale.sale_date.strftime(
+                        '%d-%m-%Y %I:%M %p'
+                    ) }}
+
+                </td>
+
+                <td>
+
+                    <a href="{{ url_for(
+                        'sale_invoice',
+                        sale_id=sale.sale_id
+                    ) }}"
+                       class="invoice-btn">
+
+                        View Invoice
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+
+                <td colspan="8" class="empty-message">
+
+                    No sales records found.
+                    Click New Sale to generate your first invoice.
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table></div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+function filterSales() {
+
+    const search = document
+        .getElementById("searchInput")
+        .value.toLowerCase();
+
+    const payment = document
+        .getElementById("paymentFilter")
+        .value;
+
+    const rows = document.querySelectorAll(
+        "#salesTable tbody tr[data-payment]"
+    );
+
+    rows.forEach(function(row) {
+
+        const text = row.textContent.toLowerCase();
+
+        const rowPayment = row.dataset.payment;
+
+        const matchesSearch = text.includes(search);
+
+        const matchesPayment =
+            payment === "" || payment === rowPayment;
+
+        row.style.display =
+            matchesSearch && matchesPayment
+            ? ""
+            : "none";
+
+    });
+
+}
+
+</script>
+
+{% endblock %}

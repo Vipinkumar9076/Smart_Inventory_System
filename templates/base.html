@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}Smart Inventory{% endblock %}
+    </title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #172554;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #93c5fd;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a,
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: background 0.2s ease;
+        }
+
+        .menu-icon {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.10);
+            border-radius: 7px;
+            color: #93c5fd;
+            transition: background 0.2s ease;
+        }
+
+        .menu-icon svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2563eb;
+        }
+
+        .sidebar a:hover .menu-icon,
+        .sidebar a.active .menu-icon {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            margin-top: 25px;
+        }
+
+        .logout-btn .menu-icon {
+            color: white;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .logout-btn:hover {
+            background: #b91c1c;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .topbar h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .admin-name {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .page-content {
+            padding: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        {% block extra_css %}{% endblock %}
+
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+
+</head>
+
+<body>
+
+    <aside class="sidebar" id="main-sidebar">
+
+        <div class="logo">
+            Smart Inventory
+        </div>
+
+        <div class="subtitle">
+            Advanced Management System
+        </div>
+
+        <!-- Dashboard -->
+
+        <a href="{{ url_for('dashboard') }}"
+           class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">
+
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="9" rx="1"/>
+                    <rect x="14" y="3" width="7" height="5" rx="1"/>
+                    <rect x="14" y="12" width="7" height="9" rx="1"/>
+                    <rect x="3" y="16" width="7" height="5" rx="1"/>
+                </svg>
+            </span>
+
+            <span>Dashboard</span>
+
+        </a>
+
+        <!-- Products -->
+
+        <a href="{{ url_for('products') }}"
+           class="{{ 'active' if request.endpoint in ['products', 'add_product', 'edit_product'] else '' }}">
+
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 3 3 8v8l9 5 9-5V8l-9-5Z"/>
+                    <path d="m3 8 9 5 9-5"/>
+                    <path d="M12 13v8"/>
+                    <path d="m7.5 5.5 9 5"/>
+                </svg>
+            </span>
+
+            <span>Products</span>
+
+        </a>
+
+        <!-- Stores -->
+
+        <a href="{{ url_for('stores') }}"
+           class="{{ 'active' if request.endpoint in ['stores', 'add_store'] else '' }}">
+
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 9 5 3h14l2 6"/>
+                    <path d="M3 9v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9"/>
+                    <path d="M3 9h18"/>
+                    <path d="M5 14v7h14v-7"/>
+                    <path d="M10 21v-6h4v6"/>
+                </svg>
+            </span>
+
+            <span>Stores</span>
+
+        </a>
+
+        <!-- Inventory -->
+
+        <a href="{{ url_for('inventory') }}"
+           class="{{ 'active' if request.endpoint in ['inventory', 'manage_stock', 'stock_history'] else '' }}">
+
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <rect x="8" y="2" width="8" height="4" rx="1"/>
+                    <path d="M16 4h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3"/>
+                    <path d="M10 10h7"/>
+                    <path d="M10 14h7"/>
+                    <path d="M10 18h7"/>
+                    <path d="M7 10h.01"/>
+                    <path d="M7 14h.01"/>
+                    <path d="M7 18h.01"/>
+                </svg>
+            </span>
+
+            <span>Inventory</span>
+
+        </a>
+
+        <!-- Sales -->
+
+        <a href="{{ url_for('sales') }}"
+           class="{{ 'active' if request.endpoint in ['sales', 'add_sale', 'sale_invoice'] else '' }}">
+
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="19" cy="21" r="1"/>
+                    <path d="M2 3h3l3 13h11l3-10H6"/>
+                </svg>
+            </span>
+
+            <span>Sales</span>
+
+        </a>
+
+        <!-- Forecasting -->
+
+        <a href="{{ url_for('forecasting') }}"
+           class="{{ 'active' if request.endpoint == 'forecasting' else '' }}">
+
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 3v18h18"/>
+                    <path d="m6 15 5-5 4 4 6-8"/>
+                    <path d="M16 6h5v5"/>
+                </svg>
+            </span>
+
+            <span>Forecasting</span>
+
+        </a>
+
+        <!-- Reports -->
+
+        <a href="{{ url_for('reports') }}"
+           class="{{ 'active' if request.endpoint == 'reports' else '' }}">
+
+            <span class="menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                    <path d="M14 2v6h6"/>
+                    <path d="M8 18v-4"/>
+                    <path d="M12 18v-7"/>
+                    <path d="M16 18v-3"/>
+                </svg>
+            </span>
+
+            <span>Reports</span>
+
+        </a>
+
+        <!-- Secure Logout -->
+
+        <form action="{{ url_for('logout') }}"
+              method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button class="logout-btn"
+                    type="submit">
+
+                <span class="menu-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10 17l5-5-5-5"/>
+                        <path d="M15 12H3"/>
+                        <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+                    </svg>
+                </span>
+
+                <span>Logout</span>
+
+            </button>
+
+        </form>
+
+    </aside>
+    <button type="button" class="sidebar-overlay" aria-label="Close navigation" hidden></button>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button type="button" class="mobile-menu" aria-controls="main-sidebar" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+
+            <h2>
+                {% block page_title %}
+                    Dashboard
+                {% endblock %}
+            </h2>
+
+            <span class="admin-name">
+                Welcome, {{ session.get('name', 'Admin') }}
+            </span>
+
+        </header>
+
+        <section class="page-content">
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+    </main>
+
+    <script>
+    (() => {
+        const toggle = document.querySelector('.mobile-menu');
+        const overlay = document.querySelector('.sidebar-overlay');
+        function setMenu(open) {
+            document.body.classList.toggle('menu-open', open);
+            toggle.setAttribute('aria-expanded', String(open));
+            overlay.hidden = !open;
+        }
+        toggle.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+        overlay.addEventListener('click', () => { setMenu(false); toggle.focus(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); toggle.focus(); } });
+        window.addEventListener('resize', () => { if (window.innerWidth > 900) setMenu(false); });
+    })();
+    </script>
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

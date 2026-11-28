@@ -1,0 +1,533 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Forecasting{% endblock %}
+
+{% block page_title %}AI Sales Forecasting{% endblock %}
+
+{% block extra_css %}
+
+.forecast-panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.forecast-panel h2 {
+    color: #172554;
+    margin-top: 0;
+}
+
+.demo-notice {
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.forecast-form {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: end;
+}
+
+.form-group {
+    flex: 1;
+    min-width: 180px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.form-group select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+}
+
+.forecast-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.forecast-btn:hover {
+    background: #1d4ed8;
+}
+
+.forecast-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.forecast-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    border-left: 5px solid #2563eb;
+}
+
+.forecast-card h3 {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.forecast-card h1 {
+    color: #172554;
+    margin: 15px 0 5px;
+}
+
+.green {
+    border-left-color: #16a34a;
+}
+
+.orange {
+    border-left-color: #f59e0b;
+}
+
+.red {
+    border-left-color: #dc2626;
+}
+
+.purple {
+    border-left-color: #9333ea;
+}
+
+.chart-container {
+    position: relative;
+    height: 350px;
+}
+
+.forecast-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.forecast-table th,
+.forecast-table td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.forecast-table th {
+    background: #eff6ff;
+    color: #172554;
+}
+
+.alert-danger {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.alert-success {
+    background: #dcfce7;
+    color: #166534;
+    padding: 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.empty-forecast {
+    text-align: center;
+    padding: 40px;
+    color: #64748b;
+}
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="demo-notice">
+    <strong>Demo Dataset:</strong>
+    Forecasts are generated using sample historical sales data, not actual customer transactions.
+</div>
+
+<div class="forecast-panel">
+
+    <h2>📈 Smart Sales Forecasting</h2>
+
+    <p>
+        Predict future product demand using
+        Machine Learning Linear Regression.
+    </p>
+
+    <form method="GET"
+          action="{{ url_for('forecasting') }}"
+          class="forecast-form">
+
+        <div class="form-group">
+
+            <label>Select Product & Store</label>
+
+            <select name="inventory_id" required>
+
+                <option value="">
+                    -- Select Product --
+                </option>
+
+                {% for item in items %}
+
+                <option value="{{ item.inventory_id }}"
+                    {% if inventory_id == item.inventory_id %}
+                        selected
+                    {% endif %}>
+
+                    {{ item.product_name }}
+                    - {{ item.store_name }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Forecast Period</label>
+
+            <select name="days">
+
+                {% for period in [7, 15, 30] %}
+
+                <option value="{{ period }}"
+                    {% if days == period %}
+                        selected
+                    {% endif %}>
+
+                    Next {{ period }} Days
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <button type="submit" class="forecast-btn">
+            Generate Forecast
+        </button>
+
+    </form>
+
+</div>
+
+
+{% if error %}
+
+<div class="alert-danger">
+    {{ error }}
+</div>
+
+{% endif %}
+
+
+{% if result %}
+
+<div class="forecast-panel">
+
+    <h2>
+        {{ selected.product_name }}
+        - {{ selected.store_name }}
+    </h2>
+
+    <p>
+        Forecast Period: {{ days }} Days |
+        Algorithm: {{ result.algorithm }}
+    </p>
+
+</div>
+
+
+<div class="forecast-grid">
+
+    <div class="forecast-card">
+        <h3>Current Stock</h3>
+        <h1>{{ result.current_stock }}</h1>
+        Units
+    </div>
+
+    <div class="forecast-card green">
+        <h3>Predicted Demand</h3>
+        <h1>{{ result.total_demand }}</h1>
+        Units
+    </div>
+
+    <div class="forecast-card orange">
+        <h3>Average Daily Demand</h3>
+        <h1>{{ result.average_daily_demand }}</h1>
+        Units / Day
+    </div>
+
+    <div class="forecast-card red">
+        <h3>Stock Shortage</h3>
+        <h1>{{ result.stock_shortage }}</h1>
+        Units
+    </div>
+
+    <div class="forecast-card purple">
+        <h3>Recommended Restock</h3>
+        <h1>{{ result.recommended_restock }}</h1>
+        Units
+    </div>
+
+</div>
+
+
+{% if result.stock_shortage > 0 %}
+
+<div class="alert-danger">
+
+    <strong>⚠ Stock Shortage Alert!</strong>
+
+    Predicted demand exceeds current stock.
+    Recommended restock:
+    {{ result.recommended_restock }} units,
+    including reorder-level buffer.
+
+</div>
+
+{% else %}
+
+<div class="alert-success">
+
+    <strong>✓ Sufficient Stock</strong>
+
+    Current stock covers predicted demand.
+    Recommended restock including buffer:
+    {{ result.recommended_restock }} units.
+
+</div>
+
+{% endif %}
+
+
+<div class="forecast-panel">
+
+    <h2>Historical vs Predicted Sales</h2>
+
+    <div class="chart-container">
+        <canvas id="forecastChart"></canvas>
+    </div>
+
+    <p id="chartError" style="color:#dc2626;"></p>
+
+</div>
+
+
+<div class="forecast-panel">
+
+    <h2>Machine Learning Model Performance</h2>
+
+    <div class="forecast-grid">
+
+        <div class="forecast-card">
+            <h3>MAE</h3>
+            <h1>{{ result.mae }}</h1>
+        </div>
+
+        <div class="forecast-card green">
+            <h3>RMSE</h3>
+            <h1>{{ result.rmse }}</h1>
+        </div>
+
+        <div class="forecast-card purple">
+            <h3>R² Score</h3>
+            <h1>{{ result.r2_score }}</h1>
+        </div>
+
+        <div class="forecast-card orange">
+            <h3>Historical Records</h3>
+            <h1>{{ result.training_records }}</h1>
+        </div>
+
+    </div>
+
+    <p>
+        Evaluation uses a chronological 80/20 split.
+        Scores describe demo data performance only.
+    </p>
+
+</div>
+
+
+<div class="forecast-panel">
+
+    <h2>Daily Sales Prediction</h2>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table class="forecast-table">
+
+        <thead>
+            <tr>
+                <th>S.No.</th>
+                <th>Forecast Date</th>
+                <th>Predicted Units</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for date in result.forecast_dates %}
+
+            <tr>
+                <td>{{ loop.index }}</td>
+
+                <td>{{ date }}</td>
+
+                <td>
+                    {{ result.predicted_sales[loop.index0] }}
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table></div>
+
+</div>
+
+
+{% elif not error %}
+
+<div class="forecast-panel empty-forecast">
+
+    <h2>📊 Generate Your First Forecast</h2>
+
+    <p>
+        Select a product, store and forecast period
+        to view future sales predictions.
+    </p>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{% if result %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const historicalDates =
+    {{ result.historical_dates | tojson }};
+
+const historicalSales =
+    {{ result.historical_sales | tojson }};
+
+const forecastDates =
+    {{ result.forecast_dates | tojson }};
+
+const predictedSales =
+    {{ result.predicted_sales | tojson }};
+
+const labels = [
+    ...historicalDates,
+    ...forecastDates
+];
+
+const actualData = [
+    ...historicalSales,
+    ...Array(forecastDates.length).fill(null)
+];
+
+const predictedData = [
+    ...Array(historicalDates.length).fill(null),
+    ...predictedSales
+];
+
+if (typeof Chart !== "undefined") {
+
+    new Chart(
+        document.getElementById("forecastChart"),
+        {
+            type: "line",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: "Historical Demo Sales",
+                        data: actualData,
+                        borderColor: "#2563eb",
+                        backgroundColor: "#2563eb",
+                        tension: 0.3,
+                        pointRadius: 2
+                    },
+
+                    {
+                        label: "Predicted Sales",
+                        data: predictedData,
+                        borderColor: "#16a34a",
+                        backgroundColor: "#16a34a",
+                        borderDash: [6, 4],
+                        tension: 0.3,
+                        pointRadius: 3
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Units Sold"
+                        }
+                    },
+
+                    x: {
+                        ticks: {
+                            maxTicksLimit: 12
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+} else {
+
+    document.getElementById("chartError").textContent =
+        "Chart could not load. Check internet connection.";
+
+}
+
+</script>
+
+{% endif %}
+
+{% endblock %}

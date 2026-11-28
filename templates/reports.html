@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block extra_css %}
+.report-panel {background:white;padding:24px;border-radius:12px;margin-bottom:24px;overflow-x:auto;}
+.report-panel h2 {margin-top:0;color:#172554;}
+.report-filters {display:flex;gap:16px;align-items:end;flex-wrap:wrap;}
+.report-filters label {display:block;font-weight:bold;margin-bottom:8px;}
+.report-filters input,.report-filters select {padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:white;}
+.report-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:24px;}
+.report-card {background:white;padding:22px;border-radius:12px;border-left:5px solid #2563eb;}
+.report-card h3 {font-size:14px;color:#64748b;margin:0;}
+.report-card h2 {color:#172554;margin-bottom:0;overflow-wrap:anywhere;}
+.report-table {width:100%;border-collapse:collapse;}
+.report-table th,.report-table td {padding:12px;text-align:left;border-bottom:1px solid #e2e8f0;}
+.report-table th {background:#eff6ff;color:#172554;}
+.report-chart {width:100%;height:300px;}
+@media print {.sidebar,.topbar,.no-print {display:none!important;} .main-content {margin:0;} .page-content {padding:0;} .report-panel,.report-card {break-inside:avoid;} body {background:white;}}
+{% endblock %}
+{% block content %}
+{% macro money(value) %}₹{{ '{:,.2f}'.format(value or 0) }}{% endmacro %}
+<div class="report-panel">
+<h2>Sales Performance Report</h2>
+<p>Based on recorded sales transactions. Profit means gross profit before operating expenses.</p>
+<form class="report-filters no-print" method="get" action="{{ url_for('reports') }}">
+<div><label for="start">From Date</label><input id="start" type="date" name="start_date" value="{{ start_date or '' }}"></div>
+<div><label for="end">To Date</label><input id="end" type="date" name="end_date" value="{{ end_date or '' }}"></div>
+<div><label for="store">Store</label><select id="store" name="store_id"><option value="">All Stores</option>{% for s in stores %}<option value="{{ s.store_id }}" {% if store_id|string == s.store_id|string %}selected{% endif %}>{{ s.store_name }}</option>{% endfor %}</select></div>
+<button class="btn">Apply Filters</button><a class="btn" href="{{ url_for('reports') }}">Reset</a>
+</form>
+<p>Period: {{ start_date or 'All past dates' }} to {{ end_date or 'All dates' }} | Store: {% set ns = namespace(name='All Stores') %}{% for s in stores %}{% if store_id|string == s.store_id|string %}{% set ns.name = s.store_name %}{% endif %}{% endfor %}{{ ns.name }}</p>
+<div class="no-print"><a class="btn" href="{{ url_for('download_report', start_date=start_date or '', end_date=end_date or '', store_id=store_id or '') }}">Download CSV</a> <button class="btn" onclick="window.print()">Print Report</button></div>
+</div>
+<div class="report-grid">
+<div class="report-card"><h3>Total Revenue</h3><h2>{{ money(summary.total_revenue) }}</h2></div>
+<div class="report-card" style="border-color:#16a34a"><h3>Gross Profit</h3><h2>{{ money(summary.total_profit) }}</h2></div>
+<div class="report-card" style="border-color:#9333ea"><h3>Total Invoices</h3><h2>{{ summary.total_invoices }}</h2></div>
+</div>
+<div class="report-panel"><h2>Revenue & Profit Trend</h2>{% if daily %}<canvas id="reportChart" class="report-chart" aria-label="Daily revenue and gross profit chart"></canvas><p>Blue: Revenue | Green: Gross Profit</p>{% else %}<p>No sales for the selected filters.</p>{% endif %}</div>
+<div class="report-panel"><h2>Daily Sales</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table class="report-table"><thead><tr><th>Date</th><th>Invoices</th><th>Revenue</th><th>Gross Profit</th></tr></thead><tbody>{% for r in daily %}<tr><td>{{ r.sale_day }}</td><td>{{ r.invoices }}</td><td>{{ money(r.revenue) }}</td><td>{{ money(r.profit) }}</td></tr>{% else %}<tr><td colspan="4">No records found.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="report-panel"><h2>Store-wise Sales</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table class="report-table"><thead><tr><th>Store</th><th>Invoices</th><th>Revenue</th><th>Gross Profit</th></tr></thead><tbody>{% for r in store_report %}<tr><td>{{ r.store_name }}</td><td>{{ r.invoices }}</td><td>{{ money(r.revenue) }}</td><td>{{ money(r.profit) }}</td></tr>{% else %}<tr><td colspan="4">No records found.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="report-panel"><h2>Top 10 Selling Products</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table class="report-table"><thead><tr><th>Product</th><th>SKU</th><th>Units Sold</th><th>Revenue</th><th>Gross Profit</th></tr></thead><tbody>{% for r in top_products %}<tr><td>{{ r.product_name }}</td><td>{{ r.sku }}</td><td>{{ r.units_sold }}</td><td>{{ money(r.revenue) }}</td><td>{{ money(r.profit) }}</td></tr>{% else %}<tr><td colspan="5">No records found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block scripts %}
+{% if daily %}<script>
+const data = {{ chart|tojson }};
+function drawReport(){
+ const c=document.getElementById('reportChart'), w=Math.max(260,c.clientWidth), h=300, d=window.devicePixelRatio||1;
+ c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);
+ const left=85,right=w-15,top=15,bottom=h-40;
+ const values=[0,...data.revenue,...data.profit], lo=Math.min(...values), hi=Math.max(...values), span=hi-lo||1;
+ const y=v=>bottom-(v-lo)/span*(bottom-top);
+ x.font='11px Arial';x.fillStyle='#475569';x.textAlign='right';
+ for(let i=0;i<=4;i++){const v=lo+span*i/4, yy=y(v);x.strokeStyle='#e2e8f0';x.beginPath();x.moveTo(left,yy);x.lineTo(right,yy);x.stroke();x.fillText(v.toLocaleString('en-IN',{maximumFractionDigits:0}),left-7,yy+4);}
+ const n=data.labels.length, step=(right-left)/n, bw=Math.min(28,step*.32);
+ data.labels.forEach((label,i)=>{const mid=left+step*(i+.5);[data.revenue[i],data.profit[i]].forEach((v,j)=>{x.fillStyle=j?'#16a34a':'#2563eb';x.fillRect(mid+(j?1:-bw-1),Math.min(y(v),y(0)),bw,Math.max(1,Math.abs(y(v)-y(0))));});if(i%Math.max(1,Math.ceil(n/5))===0){x.fillStyle='#475569';x.textAlign='center';x.fillText(label,mid,bottom+20);}});
+}
+drawReport();window.addEventListener('resize',drawReport);window.addEventListener('beforeprint',drawReport);
+</script>{% endif %}
+{% endblock %}
