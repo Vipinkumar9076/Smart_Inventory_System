@@ -201,7 +201,7 @@
 
         </div>
 
-    </form>
+    <div style="margin:12px 0"><label>Unit</label><select name="unit" required style="padding:10px;width:100%">{% for u in units %}<option {% if product is defined and product.unit == u.unit_name %}selected{% endif %}>{{ u.unit_name }}</option>{% endfor %}</select></div></form>
 
 </div>
 

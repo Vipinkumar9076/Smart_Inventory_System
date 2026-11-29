@@ -169,7 +169,7 @@
 
     <p>
         Predict future product demand using
-        Machine Learning Linear Regression.
+        five candidate forecasting models.
     </p>
 
     <form method="GET"
@@ -367,7 +367,7 @@
     </div>
 
     <p>
-        Evaluation uses a chronological 80/20 split.
+        Chronological 60/20/20 train, validation and test split. Model selection uses validation MAE only. The scores above are held-out test results.
         Scores describe demo data performance only.
     </p>
 
@@ -376,6 +376,13 @@
 
 <div class="forecast-panel">
 
+    <h2>Model Comparison (Validation)</h2>
+    <p>Selected model: <strong>{{ result.algorithm }}</strong>. Lower MAE is better. Unavailable models are skipped.</p>
+    <p>Held-out test WAPE: {{ result.wape if result.wape is not none else 'N/A' }}% | Bias (predicted minus actual units/day): {{ result.bias }}</p>
+    <div class="table-scroll"><table class="forecast-table"><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>WAPE %</th><th>Bias</th><th>R²</th><th>Status</th></tr></thead><tbody>
+    {% for m in result.comparison %}<tr><td>{{ m.name }}</td>{% for k in ['mae','rmse','wape','bias','r2_score'] %}<td>{{ m.get(k) if m.get(k) is not none else 'N/A' }}</td>{% endfor %}<td>{{ m.status }}</td></tr>{% endfor %}
+    </tbody></table></div>
+</div><div class="forecast-panel">
     <h2>Daily Sales Prediction</h2>
 
     <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable data table"><table class="forecast-table">
@@ -475,6 +482,7 @@ if (typeof Chart !== "undefined") {
                 labels: labels,
 
                 datasets: [
+                    {label: "Held-out Test Prediction", data: [...{{ result.test_predictions | tojson }}, ...Array(forecastDates.length).fill(null)], borderColor: "#9333ea", pointRadius: 2},
                     {
                         label: "Historical Demo Sales",
                         data: actualData,

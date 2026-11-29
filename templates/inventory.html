@@ -123,10 +123,32 @@ tbody tr:hover {
     background: #1d4ed8;
 }
 
+
+.inventory-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+.retail-value-card { background:#fff; border-left:5px solid #2563eb; border-radius:12px; padding:20px 24px; flex:1 1 260px; min-width:0; }
+.retail-value-card span { display:block; color:#64748b; font-size:15px; font-weight:600; }
+.retail-value-card strong { display:block; margin-top:10px; color:#172554; font-size:clamp(20px, 3vw, 28px); overflow-wrap:anywhere; }
+.assign-product-btn, .assign-product-btn:visited { display:inline-flex; align-items:center; justify-content:center; gap:10px; background:#2563eb; color:#fff; padding:13px 18px; border-radius:8px; text-decoration:none; font-weight:600; }
+.assign-product-btn:hover { background:#1d4ed8; color:#fff; }
+.assign-product-btn:focus-visible { outline:3px solid #93c5fd; outline-offset:3px; }
+.assign-product-btn svg { width:22px; height:22px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:600px) { .inventory-toolbar { align-items:stretch; flex-direction:column; } .retail-value-card { flex:auto; } .assign-product-btn { width:100%; } }
 {% endblock %}
 
 
 {% block content %}
+<div class="inventory-toolbar">
+    <div class="retail-value-card">
+        <span>Total Retail Stock Value</span>
+        <strong>₹{{ '{:,.2f}'.format(inventory_items|sum(attribute='retail_value')) }}</strong>
+    </div>
+    {% if session.role == 'admin' %}
+    <a class="assign-product-btn" href="{{ url_for('assign_inventory') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8l-9-5Z M3 8l9 5 9-5 M12 13v8"/><path d="M12 6v4 M10 8h4"/></svg>
+        Assign Product to Store
+    </a>
+    {% endif %}
+</div>
 
 {% set ns = namespace(available=0, low=0, out=0) %}
 
@@ -281,12 +303,12 @@ tbody tr:hover {
 
                 <td>
 
-                    <a href="{{ url_for('manage_stock', inventory_id=item.inventory_id) }}"
+                    {% if session.get("role") in ("admin", "manager") %}<a href="{{ url_for('manage_stock', inventory_id=item.inventory_id) }}"
                        class="manage-btn">
 
                         Manage Stock
 
-                    </a>
+                    </a>{% endif %}
 
                 </td>
 

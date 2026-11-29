@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Categories & Units{% endblock %}
+{% block page_title %}Categories & Units{% endblock %}
+{% block extra_css %}
+.catalog-wrap { max-width: 1200px; margin: 0 auto; color: #1e293b; }
+.catalog-wrap * { box-sizing: border-box; }
+.catalog-intro { color: #64748b; margin: 0 0 22px; line-height: 1.5; }
+.catalog-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(15,23,42,.04); min-width: 0; }
+.catalog-card h2 { font-size: 19px; margin: 0 0 20px; display: flex; align-items: center; gap: 10px; }
+.catalog-icon { width: 22px; height: 22px; color: #2563eb; flex-shrink: 0; }
+.catalog-form { display: grid; grid-template-columns: minmax(130px,1fr) minmax(180px,2fr) auto; align-items: end; gap: 16px; margin: 0; }
+.catalog-field { min-width: 0; }
+.catalog-field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.catalog-field input, .catalog-field select { width: 100%; height: 44px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; color: #1e293b; font: inherit; }
+.catalog-field input:focus, .catalog-field select:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+.catalog-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 8px; background: #2563eb; color: white; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.catalog-button:hover { background: #1d4ed8; color: white; }
+.catalog-button.catalog-back { background: #475569; }
+.catalog-button.catalog-back:hover { background: #334155; }
+.catalog-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; align-items: start; }
+.catalog-count { margin-left: auto; background: #eff6ff; color: #1d4ed8; padding: 4px 10px; border-radius: 20px; font-size: 13px; }
+.catalog-list { list-style: none; padding: 0; margin: 0; }
+.catalog-list li { display: flex; align-items: center; gap: 10px; padding: 13px 12px; border-bottom: 1px solid #e2e8f0; overflow-wrap: anywhere; }
+.catalog-list li:last-child { border-bottom: 0; }
+.catalog-dot { width: 8px; height: 8px; border-radius: 50%; background: #60a5fa; flex-shrink: 0; }
+.catalog-empty { color: #64748b; }
+@media (max-width: 760px) { .catalog-form, .catalog-grid { grid-template-columns: 1fr; gap: 14px; } .catalog-card { padding: 16px; } .catalog-form .catalog-button { width: 100%; } .catalog-grid .catalog-card { margin-bottom: 0; } .catalog-grid { margin-bottom: 22px; } }
+{% endblock %}
+{% block content %}
+<div class="catalog-wrap">
+  <p class="catalog-intro">Manage product categories and measurement units for your inventory.</p>
+  <section class="catalog-card">
+    <h2><svg class="catalog-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add Category or Unit</h2>
+    <form method="post" class="catalog-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="catalog-field"><label for="catalog-kind">Type</label><select id="catalog-kind" name="kind"><option value="category">Category</option><option value="unit">Unit</option></select></div>
+      <div class="catalog-field"><label for="catalog-name">Name</label><input id="catalog-name" name="name" required maxlength="100" placeholder="Enter name"></div>
+      <button class="catalog-button" type="submit">+ Add New</button>
+    </form>
+  </section>
+  <div class="catalog-grid">
+    <section class="catalog-card">
+      <h2><svg class="catalog-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Categories <span class="catalog-count">{{ categories|length }}</span></h2>
+      <ul class="catalog-list">{% for c in categories %}<li><span class="catalog-dot"></span>{{ c.category_name }}</li>{% else %}<li class="catalog-empty">No categories found.</li>{% endfor %}</ul>
+    </section>
+    <section class="catalog-card">
+      <h2><svg class="catalog-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21zM12 7l3 3M8 11l3 3M4 15l3 3"/></svg>Units <span class="catalog-count">{{ units|length }}</span></h2>
+      <ul class="catalog-list">{% for u in units %}<li><span class="catalog-dot"></span>{{ u.unit_name }}</li>{% else %}<li class="catalog-empty">No units found.</li>{% endfor %}</ul>
+    </section>
+  </div>
+  <a class="catalog-button catalog-back" href="{{ url_for('products') }}">&larr; Back to Products</a>
+</div>
+{% endblock %}

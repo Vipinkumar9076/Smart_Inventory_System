@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Assign Product to Store{% endblock %}
+{% block page_title %}Assign Product to Store{% endblock %}
+{% block extra_css %}
+.assign-card { max-width: 760px; background: white; padding: clamp(18px, 4vw, 32px); border-radius: 12px; box-shadow: 0 3px 14px #1725540a; }
+.assign-card h2 { margin: 0 0 20px; color: #172554; }
+.assign-info { background: #eff6ff; color: #1e40af; padding: 16px; border-radius: 8px; line-height: 1.6; margin-bottom: 24px; }
+.assign-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.assign-field label { display: block; font-weight: 600; margin-bottom: 9px; }
+.assign-field select { width: 100%; min-width: 0; padding: 13px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; color: #1e293b; font: inherit; }
+.assign-field select:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+.assign-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.assign-actions .assign-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 13px 18px; border: 0; border-radius: 8px; color: white; background: #2563eb; text-decoration: none; font: inherit; cursor: pointer; }
+.assign-actions .assign-button:hover { background: #1d4ed8; }
+.assign-actions .assign-back { background: #475569; }
+.assign-actions .assign-back:hover { background: #334155; }
+.assign-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+@media(max-width:600px) { .assign-grid { grid-template-columns: 1fr; } .assign-actions .assign-button { width: 100%; } }
+{% endblock %}
+{% block content %}
+<section class="assign-card">
+    <h2>Assign Existing Product</h2>
+    <div class="assign-info">New inventory starts at zero. Use Manage Stock to record stock IN.</div>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="assign-grid">
+            <div class="assign-field">
+                <label for="assign-product">Select Product</label>
+                <select id="assign-product" name="product_id" required>
+                    {% for p in products %}
+                    <option value="{{ p.product_id }}">{{ p.product_name }} ({{ p.sku }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="assign-field">
+                <label for="assign-store">Select Store</label>
+                <select id="assign-store" name="store_id" required>
+                    {% for s in stores %}
+                    <option value="{{ s.store_id }}">{{ s.store_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="assign-actions">
+            <button type="submit" class="assign-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3-9 5 9 5 9-5-9-5ZM3 8v8l9 5v-8M21 8v5M16 18h6M19 15v6"/></svg>Assign Product</button>
+            <a class="assign-button assign-back" href="{{ url_for('inventory') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg>Back to Inventory</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

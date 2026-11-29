@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}Admin Dashboard{% endblock %}
+{% block title %}{{ {'admin':'Admin Dashboard','manager':'Manager Dashboard','staff':'Employee Dashboard'}.get(session.get('role'), 'Dashboard') }}{% endblock %}
 
-{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_title %}{{ {'admin':'Admin Dashboard','manager':'Manager Dashboard','staff':'Employee Dashboard'}.get(session.get('role'), 'Dashboard') }}{% endblock %}
 
 {% block extra_css %}
 
@@ -132,16 +132,32 @@ tbody tr:hover {
 
 </div>
 
+{% if business is not none %}
+<div style="margin:24px 0"><h2>Business Analytics</h2><p>All-time recorded transactions · Current inventory snapshot</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Gross Revenue</div><h2 style="color:#172554;margin:10px 0">₹{{ '{:,.2f}'.format(business.gross) }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Sales Returns</div><h2 style="color:#172554;margin:10px 0">₹{{ '{:,.2f}'.format(business.refunds) }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Net Revenue</div><h2 style="color:#172554;margin:10px 0">₹{{ '{:,.2f}'.format(business.net) }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Return-adjusted Gross Profit</div><h2 style="color:#172554;margin:10px 0">₹{{ '{:,.2f}'.format(business.net_profit) }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Inventory Retail Value</div><h2 style="color:#172554;margin:10px 0">₹{{ '{:,.2f}'.format(business.retail_value) }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Inventory Cost Value</div><h2 style="color:#172554;margin:10px 0">₹{{ '{:,.2f}'.format(business.cost_value) }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Received Purchases</div><h2 style="color:#172554;margin:10px 0">₹{{ '{:,.2f}'.format(business.purchase_value) }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Pending Purchase Orders</div><h2 style="color:#172554;margin:10px 0">{{ business.pending_orders }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Suppliers with Orders</div><h2 style="color:#172554;margin:10px 0">{{ business.supplier_count }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Out of Stock Records</div><h2 style="color:#172554;margin:10px 0">{{ business.out_count }}</h2></div>
+<div style="background:white;border-radius:12px;padding:18px;border-left:4px solid #2563eb;overflow-wrap:anywhere"><div style="color:#475569;font-size:14px">Overstock Review Records</div><h2 style="color:#172554;margin:10px 0">{{ business.excess_review }}</h2></div>
+</div><p>Overstock review: quantity above three times the fixed reorder level (screening rule only). Profit excludes operating expenses.</p><div style="background:white;padding:18px;border-radius:12px"><h3>Stock Transfers</h3>{% for r in business.transfers %}<span style="display:inline-block;margin:8px">{{ r.status }}: <strong>{{ r.total }}</strong></span>{% else %}No transfers{% endfor %}<p><a class="btn" href="{{ url_for('reports') }}">View Detailed Reports</a></p></div></div>{% endif %}
 <div class="inventory-card">
 
     <div class="inventory-header">
 
         <h2>Inventory Overview</h2>
 
+        {% if session.get("role") == "admin" %}
         <a href="{{ url_for('add_product') }}"
            class="btn">
             + Add Product
         </a>
+        {% endif %}
 
     </div>
 

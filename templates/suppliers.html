@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block page_title %}Supplier Management{% endblock %}{% block content %}
+<style>
+.purchase-panel{background:white;padding:24px;border-radius:12px;margin-bottom:20px}
+.purchase-panel form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;align-items:end}
+.purchase-panel label{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:14px;color:#334155}
+.purchase-panel input{width:100%;min-width:0;padding:12px;border:1px solid #ccd5e2;border-radius:7px;font:inherit;font-weight:400}
+.purchase-panel button,.purchase-panel summary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:white;padding:12px 18px;border:0;border-radius:7px;font:inherit;cursor:pointer;width:fit-content;list-style:none}
+.purchase-panel summary::-webkit-details-marker{display:none}
+.purchase-panel button:hover,.purchase-panel summary:hover{background:#1d4ed8}
+.purchase-panel details[open] summary{background:#475569;margin-bottom:16px}
+.purchase-panel details[open] summary .edit-label{display:none}
+.purchase-panel details:not([open]) summary .close-label{display:none}
+.supplier-record{padding:16px;border:1px solid #e2e8f0;border-radius:9px;margin-top:12px;overflow-wrap:anywhere}
+.supplier-record p{margin:0 0 14px;line-height:1.6}
+@media(max-width:600px){.purchase-panel{padding:16px}.purchase-panel form{grid-template-columns:1fr}}
+</style>
+{% macro form(s) %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if s %}<input type="hidden" name="supplier_id" value="{{ s.supplier_id }}">{% endif %}<label>Supplier Name<input name="supplier_name" placeholder="Supplier name" required maxlength="150" value="{{ s.supplier_name if s else '' }}"></label><label>Contact Person<input name="contact_person" placeholder="Contact person" value="{{ s.contact_person or '' if s else '' }}"></label><label>Phone<input name="phone" placeholder="Phone" value="{{ s.phone or '' if s else '' }}"></label><label>Email<input name="email" type="email" placeholder="Email" value="{{ s.email or '' if s else '' }}"></label><label>Address<input name="address" placeholder="Address" value="{{ s.address or '' if s else '' }}"></label><label>Lead time (days)<input name="lead_time_days" type="number" min="0" max="365" required value="{{ s.lead_time_days if s else 7 }}"></label><button type="submit">{{ "Update Supplier" if s else "Save Supplier" }}</button></form>{% endmacro %}
+{% if session.role=='admin' %}<div class="purchase-panel"><h2>Add Supplier</h2>{{ form(none) }}</div>{% endif %}<div class="purchase-panel"><h2>Supplier Directory</h2>{% for s in suppliers %}<div class="supplier-record"><p><strong>{{ s.supplier_name }}</strong> — {{ s.contact_person or '' }} · {{ s.phone or '' }} · Lead time {{ s.lead_time_days }} days</p>{% if session.role=='admin' %}<details><summary><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 3 5 5L8 21H3v-5Z"/><path d="m13 6 5 5"/></svg><span class="edit-label">Edit Supplier</span><span class="close-label">Close Editor</span></summary>{{ form(s) }}</details>{% endif %}</div>{% else %}<p>No suppliers yet.</p>{% endfor %}</div>{% endblock %}
